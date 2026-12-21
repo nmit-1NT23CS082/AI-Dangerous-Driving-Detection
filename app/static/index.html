@@ -4,33 +4,144 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dual-Stream Safety Hub</title>
-  <link rel="stylesheet" href="/static/styles.css?v=20260508-ui-trim" />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261214-tier1" />
 </head>
 <body>
-  <div class="app-shell">
+  <div id="storageWarning" role="alert" hidden class="storage-banner"></div>
+  <div class="app-shell solstice-shell">
+
+    <!-- Left Floating Spatial Navigation Rail (Ref A — Solstice) -->
+    <aside class="solstice-rail" aria-label="Workspace navigation">
+      <div class="rail-group">
+        <span class="rail-brand" title="Dual-Stream Safety Hub">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l8 3.5v5.5c0 4.8-3.4 8.2-8 9.5-4.6-1.3-8-4.7-8-9.5V6.5L12 3z" />
+            <circle cx="12" cy="11.5" r="2.2" />
+          </svg>
+        </span>
+        <nav class="rail-group" aria-label="Primary pages">
+          <a class="rail-link active" href="/" title="Dashboard" aria-label="Dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+              <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+              <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+              <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+            </svg>
+          </a>
+          <a class="rail-link" href="/analytics" title="Risk &amp; Incident Analytics" aria-label="Analytics">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 18V6" />
+              <path d="M4 18h16" />
+              <path d="M8 14l4-4 3 3 5-5" />
+            </svg>
+          </a>
+          <a class="rail-link" href="/incidents" title="Incident History" aria-label="Incident History">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v5" />
+              <circle cx="12" cy="16.5" r="0.7" fill="currentColor" />
+            </svg>
+          </a>
+          <a class="rail-link" href="/mobile" target="_blank" title="Mobile In-Car Companion" aria-label="Mobile Companion">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <rect x="7" y="2.5" width="10" height="19" rx="2" />
+              <path d="M11 18h2" />
+            </svg>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rail-group">
+        <span class="rail-divider" aria-hidden="true"></span>
+        <a class="rail-link" href="/api/export-bundle" download="session_audit_bundle.zip" title="Export Session Audit ZIP" aria-label="Export Session Audit ZIP">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4v11" />
+            <path d="M7.5 11.5L12 16l4.5-4.5" />
+            <path d="M5 19.5h14" />
+          </svg>
+        </a>
+      </div>
+    </aside>
+
     <main class="workspace">
+      <!-- Floating Spatial Top Header -->
       <header class="hero-bar">
-        <div>
-          <p class="eyebrow">Driver Safety Monitoring System</p>
+        <div class="hero-brand">
+          <p class="eyebrow">Dual-Stream Safety Hub</p>
           <div class="hero-title-row">
-            <h2 class="page-title">Dual-Stream Safety Hub</h2>
-            <span class="hero-session">Vehicle ID: DS-9042</span>
+            <h2 class="page-title">Monitoring Workstation</h2>
+            <span class="hero-session">DS-9042</span>
           </div>
-          <p class="hero-copy">Inside-cabin attention analysis fused with outside-road vehicle monitoring.</p>
         </div>
 
         <div class="hero-actions">
-          <nav class="page-nav" aria-label="Page navigation">
-            <a class="nav-link active" href="/">Dashboard</a>
-          </nav>
+          <div class="hero-quick-tools">
+            <button id="themeToggleBtn" class="tool-pill" type="button" title="Switch Light Solstice / Night theme">Theme: Light</button>
+            <button id="voiceToggleBtn" class="tool-pill" type="button" title="Toggle audible safety warnings">Voice: On</button>
+            <button id="tuningToggleBtn" class="tool-pill" type="button" aria-expanded="false" title="Open live AI thresholds &amp; profile tuning">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 17h16" />
+                <circle cx="9" cy="7" r="2.2" fill="currentColor" />
+                <circle cx="15" cy="17" r="2.2" fill="currentColor" />
+              </svg>
+              <span>Tuning</span>
+            </button>
+          </div>
+
           <div class="hero-status">
-            <span id="riskLevel" class="pill low">Low</span>
-            <strong id="riskScore">0</strong>
-            <span class="optimize-chip">AI OPTIMIZING</span>
+            <div class="risk-ring-wrap" aria-hidden="true">
+              <svg class="risk-ring" viewBox="0 0 64 64">
+                <circle class="risk-ring-bg" cx="32" cy="32" r="26" />
+                <circle id="riskRingArc" class="risk-ring-arc" cx="32" cy="32" r="26" />
+              </svg>
+              <strong id="riskScore" class="risk-ring-val">—</strong>
+            </div>
+            <div class="risk-summary-text">
+              <span id="riskLevel" class="pill unavailable">Unavailable</span>
+              <small id="primaryHazardLabel" class="hazard-sub">Awaiting synchronized feeds</small>
+            </div>
           </div>
         </div>
       </header>
 
+      <!-- Collapsible Live Engine Tuning Panel -->
+      <section id="tuningDrawer" class="panel tuning-drawer hidden" aria-label="Live runtime tuning">
+        <div class="section-head">
+          <div>
+            <span class="panel-label">Live Engine Controls</span>
+            <h3>AI Performance &amp; Threshold Tuning</h3>
+          </div>
+          <span id="runtimeDeviceBadge" class="score-tag">Device: auto</span>
+        </div>
+        <div class="tuning-grid">
+          <div class="tuning-item">
+            <span class="field-caption">Outside Inference Profile</span>
+            <div class="profile-pills" role="group" aria-label="Performance Profile">
+              <button class="profile-btn" data-profile="speed" type="button">Speed (YOLOv8n)</button>
+              <button class="profile-btn active" data-profile="balanced" type="button">Balanced</button>
+              <button class="profile-btn" data-profile="accuracy" type="button">Accuracy</button>
+            </div>
+          </div>
+          <label class="tuning-item">
+            <span class="field-caption">YOLO Confidence: <strong id="yoloConfVal">0.32</strong></span>
+            <input id="yoloConfSlider" type="range" min="0.15" max="0.60" step="0.01" value="0.32" />
+          </label>
+          <label class="tuning-item">
+            <span class="field-caption">Driver EAR Fatigue Threshold: <strong id="earThreshVal">0.23</strong></span>
+            <input id="earThreshSlider" type="range" min="0.16" max="0.30" step="0.01" value="0.23" />
+          </label>
+          <div class="tuning-item tuning-toggles">
+            <label class="switch-row">
+              <input id="snapshotsToggle" type="checkbox" />
+              <span>Save Incident Snapshots</span>
+            </label>
+            <button id="calibrateGazeBtn" class="apply-btn small-btn" type="button">Calibrate Neutral Gaze</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Spatial Stage & Right Inspector -->
       <section class="dashboard-grid">
         <div class="main-column">
           <section id="liveArea" class="video-grid">
@@ -41,6 +152,7 @@
                   <h3>Road View</h3>
                 </div>
                 <div class="stream-meta">
+                  <button id="outsideWebcamBtn" class="cam-action-btn" type="button" title="Stream laptop/device rear or road camera">Device Camera</button>
                   <span id="outsideStreamBadge" class="stream-badge live">Live</span>
                   <span id="outsideHealth" class="stream-health online">
                     <span class="health-dot"></span>
@@ -48,8 +160,8 @@
                   </span>
                 </div>
               </div>
-              <img class="stream-frame" src="/stream/outside" alt="Outside road stream" />
-              <p class="frame-note">Vehicle tracking, traffic density, and close-range risk estimation.</p>
+              <img id="outsideStreamImg" class="stream-frame" src="/stream/outside" alt="Outside road stream" />
+              <p id="outsideQuality" class="frame-note" role="status">Road feed: waiting</p>
             </article>
 
             <article class="panel video-panel">
@@ -59,6 +171,7 @@
                   <h3>Driver View</h3>
                 </div>
                 <div class="stream-meta">
+                  <button id="insideWebcamBtn" class="cam-action-btn primary" type="button" title="Stream laptop/device webcam directly to driver monitor">Browser Webcam</button>
                   <span id="insideStreamBadge" class="stream-badge live">Live</span>
                   <span id="insideHealth" class="stream-health online">
                     <span class="health-dot"></span>
@@ -66,104 +179,42 @@
                   </span>
                 </div>
               </div>
-              <img class="stream-frame" src="/stream/inside" alt="Inside cabin stream" />
-              <p class="frame-note">Face landmarks, drowsiness cues, yawning, and attention tracking.</p>
+              <img id="insideStreamImg" class="stream-frame" src="/stream/inside" alt="Inside cabin stream" />
+              <p id="insideQuality" class="frame-note" role="status">Driver feed: waiting</p>
             </article>
           </section>
 
-          <section class="insight-grid">
-            <article class="panel metric-card">
-              <span class="panel-label">Driver State</span>
-              <strong id="driverStatus">Waiting</strong>
-              <small id="driverNote">No frame yet</small>
-            </article>
-
-            <article class="panel metric-card">
-              <span class="panel-label">Mode</span>
-              <strong id="modeValue">Live</strong>
-              <small id="modeNote">Camera sources active</small>
-            </article>
-
-            <article class="panel metric-card">
-              <span class="panel-label">EAR</span>
-              <strong id="earValue">0.00</strong>
-              <small>Eye aspect ratio</small>
-            </article>
-
-            <article class="panel metric-card">
-              <span class="panel-label">Vehicles Now</span>
-              <strong id="vehicleCount">0</strong>
-              <small id="trafficLevel">Current road count</small>
-            </article>
-
-            <article class="panel metric-card">
-              <span class="panel-label">FPS</span>
-              <strong id="fpsValue">0 / 0</strong>
-              <small>Inside / outside inference</small>
-            </article>
-
-            <article class="panel reasoning-panel">
-              <div class="section-head">
-                <span class="panel-label">AI Reasoning</span>
-                <span class="score-tag">Fusion Active</span>
-              </div>
-              <ul id="reasonsList" class="reason-list"></ul>
-            </article>
-          </section>
-        </div>
-
-        <aside class="side-rail">
-          <article id="controlPanel" class="panel control-panel">
-            <div class="section-head">
-              <div>
-                <span class="panel-label">Input Control</span>
-                <h3>Stream Manager</h3>
-              </div>
-              <span id="configStatus" class="status-chip">Ready</span>
-            </div>
-
-            <div class="mode-switch">
-              <button id="liveModeBtn" class="mode-btn active" type="button">Live</button>
-              <button id="recordedModeBtn" class="mode-btn" type="button">Recorded</button>
-            </div>
-
-            <div class="source-stack">
-              <label class="field">
-                <span>Inside Source</span>
-                <input id="insideSourceInput" type="text" placeholder="0 or RTSP URL or video path" />
-              </label>
-              <label class="field">
-                <span>Outside Source</span>
-                <input id="outsideSourceInput" type="text" placeholder="1 or RTSP URL or video path" />
-              </label>
-            </div>
-
-            <div class="action-group">
-              <button id="startBtn" class="start-btn" type="button">Start</button>
-              <button id="stopBtn" class="stop-btn" type="button">Stop</button>
-              <button id="applyConfigBtn" class="apply-btn" type="button">Apply</button>
-            </div>
-
-            <div id="uploadGrid" class="upload-stack hidden">
-              <div class="upload-item">
-                <input id="insideUploadInput" type="file" accept="video/*" />
-                <button id="uploadInsideBtn" class="upload-btn" type="button">Upload Inside</button>
-              </div>
-              <div class="upload-item">
-                <input id="outsideUploadInput" type="file" accept="video/*" />
-                <button id="uploadOutsideBtn" class="upload-btn" type="button">Upload Outside</button>
-              </div>
-            </div>
-          </article>
-
+          <!-- Recorded Synchronized Playback Scrubber & Fast Scan -->
           <section id="playbackSection" class="playback-section hidden">
             <article class="panel playback-card">
               <div class="section-head">
                 <div>
                   <span class="panel-label">Recorded Playback</span>
-                  <h3>Auto Classification Progress</h3>
+                  <h3>Synchronized Timeline</h3>
                 </div>
-                <span class="score-tag">Looping</span>
+                <span id="playbackClockLabel" class="score-tag">00:00 / 00:00</span>
+              </div>
+
+              <div class="playback-scrubber-wrap">
+                <input id="playbackSeekSlider" type="range" min="0" max="100" step="0.2" value="0" aria-label="Seek recorded timeline" />
+                <div class="playback-controls-row">
+                  <div class="speed-group" role="group" aria-label="Playback speed">
+                    <button class="speed-btn" data-speed="0.5" type="button">0.5&times;</button>
+                    <button class="speed-btn active" data-speed="1" type="button">1&times;</button>
+                    <button class="speed-btn" data-speed="2" type="button">2&times;</button>
+                    <button class="speed-btn" data-speed="4" type="button">4&times;</button>
+                  </div>
+                  <button id="loopToggleBtn" class="mode-btn small-btn" type="button" aria-pressed="false">Loop</button>
+                  <button id="replayBtn" class="apply-btn small-btn" type="button">Replay</button>
+                  <button id="fastScanBtn" class="upload-btn small-btn" type="button">Fast Scan</button>
+                </div>
+              </div>
+
+              <div id="fastScanResults" class="fast-scan-panel hidden">
+                <div class="library-head">
+                  <span id="fastScanSummary" class="field-caption">Scan ready</span>
+                </div>
+                <div id="fastScanChips" class="scan-chips"></div>
               </div>
 
               <div class="playback-grid">
@@ -190,11 +241,271 @@
             </article>
           </section>
 
+          <!-- Side-by-Side Spatial Telemetry Panes (Aligned beneath Cam 01 & Cam 02) -->
+          <section class="telemetry-pillars">
+            <article class="panel pillar-panel">
+              <div class="section-head">
+                <div>
+                  <span class="panel-label">Outside Road Perception</span>
+                  <h3>Traffic, Lane &amp; Collision Cues</h3>
+                </div>
+                <span id="envWeatherValue" class="score-tag">Clear Daylight</span>
+              </div>
+
+              <div class="insight-grid compact-grid">
+                <article class="metric-card">
+                  <span class="panel-label">Vehicles Now</span>
+                  <strong id="vehicleCount">0</strong>
+                  <small id="trafficLevel">Current road count</small>
+                </article>
+
+                <article class="metric-card">
+                  <span class="panel-label">Lane Position</span>
+                  <strong id="laneStatusValue">Centered</strong>
+                  <div class="lane-track"><span id="laneMarkerDot" class="lane-dot"></span></div>
+                  <small id="laneStatusNote">Lane guidance</small>
+                </article>
+
+                <article class="metric-card">
+                  <span class="panel-label">Aggressive Risk</span>
+                  <strong id="aggressiveRiskValue">0 / 100</strong>
+                  <small id="aggressiveRiskNote">Weaving / maneuvers</small>
+                </article>
+
+                <article class="metric-card">
+                  <span class="panel-label">Collision TTC</span>
+                  <strong id="ttcValue">Unavailable</strong>
+                  <small id="ttcNote">Time-to-Collision &bull; uncalibrated</small>
+                </article>
+
+                <article class="metric-card">
+                  <span class="panel-label">Relative Speed</span>
+                  <strong id="speedEstimateValue">Unavailable</strong>
+                  <small>Uncalibrated</small>
+                </article>
+
+                <article class="metric-card">
+                  <span class="panel-label">Signals &amp; Stress</span>
+                  <strong id="signalHeadValue">Clear</strong>
+                  <small id="trafficSignalValue">Signal: None &bull; Stress: Normal</small>
+                </article>
+              </div>
+            </article>
+
+            <article class="panel pillar-panel">
+              <div class="section-head">
+                <div>
+                  <span class="panel-label">Inside Cabin Telemetry</span>
+                  <h3>Driver State &amp; Attention</h3>
+                </div>
+                <span class="score-tag" id="modePillTag"><strong id="modeValue">Live</strong> &bull; <span id="modeNote">Camera sources active</span></span>
+              </div>
+
+              <div class="insight-grid compact-grid">
+                <article class="metric-card">
+                  <span class="panel-label">Driver State</span>
+                  <strong id="driverStatus">Waiting</strong>
+                  <small id="driverNote">No frame yet</small>
+                </article>
+
+                <article class="metric-card">
+                  <span class="panel-label">PERCLOS / EAR</span>
+                  <strong id="perclosValue">0.0%</strong>
+                  <div class="mini-meter"><div id="perclosBarFill" class="mini-meter-fill"></div></div>
+                  <small>EAR <span id="earValue">0.00</span></small>
+                </article>
+
+                <article class="metric-card">
+                  <span class="panel-label">Head Pose</span>
+                  <strong id="headPoseValue">Forward</strong>
+                  <small id="headPoseNote">Directional gaze</small>
+                </article>
+
+                <article class="metric-card">
+                  <span class="panel-label">Phone Use</span>
+                  <strong id="phoneUsageValue">Clear</strong>
+                  <small id="phoneUsageNote">No handheld phone seen</small>
+                </article>
+
+                <article class="metric-card">
+                  <span class="panel-label">Seatbelt</span>
+                  <strong id="seatbeltValue">Unknown</strong>
+                  <small id="seatbeltNote">Safety restraint</small>
+                </article>
+
+                <article class="metric-card">
+                  <span class="panel-label">Throughput (FPS)</span>
+                  <strong id="fpsValue">0 / 0</strong>
+                  <small>Inside / outside inference</small>
+                </article>
+              </div>
+            </article>
+          </section>
+
+          <article class="panel reasoning-panel">
+            <div class="section-head">
+              <span class="panel-label">AI Reasoning &amp; Fusion Explainability</span>
+              <span id="xaiConfidenceBadge" class="score-tag">Confidence —</span>
+            </div>
+            <div id="xaiBreakdownBar" class="xai-strip" aria-label="Risk attribution breakdown">
+              <div class="xai-chip" data-domain="driver">
+                <span class="xai-chip-label">Driver</span>
+                <strong id="xaiDriverChip" class="xai-chip-val">+0</strong>
+              </div>
+              <div class="xai-chip" data-domain="road">
+                <span class="xai-chip-label">Road</span>
+                <strong id="xaiRoadChip" class="xai-chip-val">+0</strong>
+              </div>
+              <div class="xai-chip" data-domain="synergy">
+                <span class="xai-chip-label">Synergy</span>
+                <strong id="xaiSynergyChip" class="xai-chip-val">+0</strong>
+              </div>
+            </div>
+            <ul id="reasonsList" class="reason-list"></ul>
+          </article>
+        </div>
+
+        <!-- Right Spatial Inspector Sheet (Ref A — Tabbed Sources & Alerts) -->
+        <aside class="side-rail">
+          <section class="panel inspector-shell">
+            <div class="inspector-tabs" role="tablist" aria-label="Inspector views">
+              <button id="inspectorTabSources" class="inspector-tab-btn active" type="button" role="tab" aria-selected="true">Sources &amp; Clips</button>
+              <button id="inspectorTabAlerts" class="inspector-tab-btn" type="button" role="tab" aria-selected="false">
+                <span>Alerts</span>
+                <span id="alertsTabCount" class="tab-count-badge">0</span>
+              </button>
+            </div>
+
+            <div id="inspectorSourcesPane">
+              <article id="controlPanel" class="control-panel">
+                <div class="section-head">
+                  <div>
+                    <span class="panel-label">Input Control</span>
+                    <h3>Stream Manager</h3>
+                  </div>
+                  <span id="configStatus" class="status-chip">Ready</span>
+                </div>
+
+                <div class="mode-switch">
+                  <button id="liveModeBtn" class="mode-btn active" type="button">Live</button>
+                  <button id="recordedModeBtn" class="mode-btn" type="button">Recorded</button>
+                </div>
+
+                <div id="liveCameraTools" class="quick-tool-row">
+                  <button id="detectCamerasBtn" class="mode-btn small-btn" type="button">Detect Cameras</button>
+                  <select id="cameraPresetSelect" class="select-field compact-select hidden" aria-label="Detected cameras"></select>
+                </div>
+
+                <div id="recordedLibraryTools" class="recorded-library hidden">
+                  <div class="library-head">
+                    <span class="field-caption">Saved Library &amp; Samples</span>
+                    <button id="loadSamplePairBtn" class="apply-btn small-btn" type="button">Load Sample Pair</button>
+                  </div>
+                  <div class="library-selects">
+                    <select id="insideMediaSelect" class="select-field compact-select" aria-label="Select saved inside video">
+                      <option value="">Choose saved inside video...</option>
+                    </select>
+                    <select id="outsideMediaSelect" class="select-field compact-select" aria-label="Select saved outside video">
+                      <option value="">Choose saved outside video...</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="source-stack">
+                  <label class="field">
+                    <span>Inside Source</span>
+                    <input id="insideSourceInput" type="text" placeholder="0 or video path" />
+                  </label>
+                  <label class="field">
+                    <span>Outside Source</span>
+                    <input id="outsideSourceInput" type="text" placeholder="1 or video path" />
+                  </label>
+                </div>
+
+                <div class="action-group">
+                  <button id="startBtn" class="start-btn" type="button">Start</button>
+                  <button id="stopBtn" class="stop-btn" type="button">Stop</button>
+                  <button id="applyConfigBtn" class="apply-btn" type="button">Apply</button>
+                </div>
+
+                <div id="uploadGrid" class="upload-stack hidden">
+                  <div class="dropzone" id="insideDropzone">
+                    <label class="dropzone-label" for="insideUploadInput">
+                      <strong>Drop Inside Cabin Video</strong>
+                      <span>or select file (SHA-256 instant reuse if previously uploaded)</span>
+                    </label>
+                    <div class="upload-item">
+                      <input id="insideUploadInput" type="file" accept="video/*" />
+                      <button id="uploadInsideBtn" class="upload-btn" type="button">Upload Inside</button>
+                    </div>
+                  </div>
+                  <div class="dropzone" id="outsideDropzone">
+                    <label class="dropzone-label" for="outsideUploadInput">
+                      <strong>Drop Outside Road Video</strong>
+                      <span>or select file (SHA-256 instant reuse if previously uploaded)</span>
+                    </label>
+                    <div class="upload-item">
+                      <input id="outsideUploadInput" type="file" accept="video/*" />
+                      <button id="uploadOutsideBtn" class="upload-btn" type="button">Upload Outside</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="validationPanel" class="validation-panel hidden">
+                  <div class="section-head">
+                    <div>
+                      <span class="panel-label">Recorded Validation</span>
+                      <h3>Scene-Type Check</h3>
+                    </div>
+                    <span class="score-tag">Verified</span>
+                  </div>
+
+                  <div class="validation-grid">
+                    <div class="validation-card">
+                      <span class="panel-label">Inside Upload</span>
+                      <strong id="insideValidationSummary">No validation yet</strong>
+                      <small id="insideValidationMeta">Upload a cabin video to inspect its scene type.</small>
+                    </div>
+                    <div class="validation-card">
+                      <span class="panel-label">Outside Upload</span>
+                      <strong id="outsideValidationSummary">No validation yet</strong>
+                      <small id="outsideValidationMeta">Upload a road video to inspect its scene type.</small>
+                    </div>
+                  </div>
+
+                  <ul id="validationWarnings" class="validation-list hidden"></ul>
+                </div>
+              </article>
+            </div>
+
+            <div id="inspectorAlertsPane" class="hidden">
+              <div class="section-head">
+                <div>
+                  <span class="panel-label">Recent Alerts</span>
+                  <h3>Saved High-Risk Events</h3>
+                </div>
+                <div class="section-links-row">
+                  <a class="section-link" href="/incidents">View all</a>
+                  <a class="section-link" href="/api/events/export-csv" download="incidents.csv">CSV</a>
+                  <a class="section-link" href="/api/export-bundle" download="session_audit_bundle.zip">ZIP Bundle</a>
+                </div>
+              </div>
+              <ul id="eventsList" class="events-list"></ul>
+            </div>
+          </section>
         </aside>
       </section>
+
+      <footer class="workspace-footer-hints" aria-label="Keyboard shortcuts">
+        <span><kbd>Space</kbd> Start / Stop</span>
+        <span><kbd>M</kbd> Voice</span>
+        <span><kbd>R</kbd> Replay</span>
+        <span><kbd>C</kbd> Calibrate Gaze</span>
+        <span><kbd>F</kbd> Fast Scan</span>
+      </footer>
     </main>
   </div>
 
-  <script src="/static/app.js?v=20260508-ui-trim"></script>
+  <script src="/static/app.js?v=20261214-tier1"></script>
 </body>
 </html>

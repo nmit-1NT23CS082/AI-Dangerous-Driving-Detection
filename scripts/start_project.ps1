@@ -4,7 +4,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-Set-Location $PSScriptRoot
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
+Set-Location $ProjectRoot
 
 function Write-Step {
     param([string]$Message)
@@ -41,12 +42,12 @@ function Invoke-Python {
     param(
         [string]$Command,
         [string[]]$PrefixArgs,
-        [string[]]$Args
+        [string[]]$PythonArgs
     )
 
-    & $Command @($PrefixArgs + $Args)
+    & $Command @($PrefixArgs + $PythonArgs)
     if ($LASTEXITCODE -ne 0) {
-        throw "Python command failed: $Command $($PrefixArgs -join ' ') $($Args -join ' ')"
+        throw "Python command failed: $Command $($PrefixArgs -join ' ') $($PythonArgs -join ' ')"
     }
 }
 
@@ -55,13 +56,13 @@ if (-not $python.Version.StartsWith("3.11")) {
     Write-Warning "Python $($python.Version) was detected. Python 3.11 is recommended for the most reliable setup."
 }
 
-$venvPython = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
-$requirementsHashFile = Join-Path $PSScriptRoot ".venv\requirements.sha256"
-$requirementsHash = (Get-FileHash (Join-Path $PSScriptRoot "requirements.txt") -Algorithm SHA256).Hash
+$venvPython = Join-Path $ProjectRoot ".venv\Scripts\python.exe"
+$requirementsHashFile = Join-Path $ProjectRoot ".venv\requirements.sha256"
+$requirementsHash = (Get-FileHash (Join-Path $ProjectRoot "requirements.txt") -Algorithm SHA256).Hash
 
 if (-not (Test-Path $venvPython)) {
     Write-Step "Creating virtual environment"
-    Invoke-Python -Command $python.Command -PrefixArgs $python.PrefixArgs -Args @("-m", "venv", ".venv")
+    Invoke-Python -Command $python.Command -PrefixArgs $python.PrefixArgs -PythonArgs @("-m", "venv", ".venv")
 }
 
 if (
@@ -104,11 +105,23 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 if (-not $NoBrowser) {
-    $browserJob = Start-Job -ScriptBlock {
-        Start-Sleep -Seconds 4
-        Start-Process "http://127.0.0.1:8000"
-    }
-    Receive-Job $browserJob -Wait -AutoRemoveJob | Out-Null
+    Start-Job -ScriptBlock {
+        $url = "http://127.0.0.1:8000"
+        $healthUrl = "$url/api/health"
+        for ($i = 0; $i -lt 60; $i++) {
+            try {
+                $resp = Invoke-WebRequest -Uri $healthUrl -UseBasicParsing -TimeoutSec 1
+                if ($resp.StatusCode -eq 200) {
+                    Start-Process $url
+                    return
+                }
+            }
+            catch {
+                Start-Sleep -Milliseconds 500
+            }
+        }
+        Start-Process $url
+    } | Out-Null
 }
 
 Write-Step "Starting the project"
@@ -116,4 +129,4 @@ Write-Host "Open http://127.0.0.1:8000 if the browser does not open automaticall
 Write-Host "Use Recorded mode if the shared system does not have two live cameras available." -ForegroundColor Yellow
 Write-Host ""
 
-& $venvPython -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+& $venvPython -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers
